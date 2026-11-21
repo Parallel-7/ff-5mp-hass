@@ -179,7 +179,10 @@ If you installed this integration through HACS before November 2026, HACS still 
 2. Add `https://github.com/Parallel-7/ff-5mp-hass` with the category **Integration**, and click **Add**.
 3. Search for **FlashForge** in HACS, open **FlashForge 3D Printer** (Parallel-7), and click **Download**.
 4. **Restart Home Assistant.**
-5. Back in **⋮ → Custom repositories**, delete the old `GhostTypes/ff-5mp-hass` entry.
+5. Back in **⋮ → Custom repositories**, delete the old `GhostTypes/ff-5mp-hass` entry if it is still listed. This only removes it from the list; it does not touch any files.
+
+> [!WARNING]
+> **Do not use "Remove" (uninstall) on the old FlashForge entry in HACS.** The old and the new repository install into the same `custom_components/flashforge` folder, so uninstalling the old one deletes the version you just downloaded. If that happens, download **FlashForge 3D Printer** (Parallel-7) again and restart.
 
 Your printers, entities, dashboards, the job card and your automations stay as they are: the integration is the same, only the place HACS downloads it from changes. From now on, HACS shows updates from the new repository.
 
