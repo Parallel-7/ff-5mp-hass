@@ -19,7 +19,7 @@
  * to explain the rules while the user clicks, not to be trusted.
  */
 
-const CARD_VERSION = "1.6.1";
+const CARD_VERSION = "1.6.2";
 
 console.info(
   `%c FLASHFORGE-JOB-CARD %c ${CARD_VERSION} `,
@@ -1443,5 +1443,5 @@ window.customCards.push({
   description:
     "Browse the files on a FlashForge printer or upload a sliced 3MF, match materials to the Material Station, and start a print.",
   preview: false,
-  documentationURL: "https://github.com/GhostTypes/ff-5mp-hass",
+  documentationURL: "https://gitlab.com/GhostTypes/ff-5mp-hass",
 });

@@ -7,11 +7,11 @@
   <a href="https://github.com/hacs/integration">
     <img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge">
   </a>
-  <a href="https://github.com/GhostTypes/ff-5mp-hass/releases">
-    <img src="https://img.shields.io/github/release/GhostTypes/ff-5mp-hass.svg?style=for-the-badge">
+  <a href="https://github.com/Parallel-7/ff-5mp-hass/releases">
+    <img src="https://img.shields.io/github/release/Parallel-7/ff-5mp-hass.svg?style=for-the-badge">
   </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/GhostTypes/ff-5mp-hass.svg?style=for-the-badge">
+    <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge">
   </a>
 </p>
 
@@ -20,6 +20,12 @@
   <img src="https://img.shields.io/badge/HA%20Tested-2026.4.2-brightgreen.svg?style=for-the-badge&logo=homeassistant&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3.11+-blue.svg?style=for-the-badge&logo=python&logoColor=white">
 </p>
+
+> [!IMPORTANT]
+> **📦 This integration has a new home.** The old GitHub repository `GhostTypes/ff-5mp-hass` is gone, so HACS cannot update it any more.
+>
+> - **HACS installs now come from [`Parallel-7/ff-5mp-hass`](https://github.com/Parallel-7/ff-5mp-hass).** Already installed? Follow [Moving from the old repository](#moving-from-the-old-repository) once — it takes two minutes, and your printers, entities, dashboards and automations stay as they are.
+> - **Source code, issues and releases:** [GitLab](https://gitlab.com/GhostTypes/ff-5mp-hass) · [Report an issue](https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues)
 
 
 
@@ -158,10 +164,24 @@
 
 | Method | Steps |
 |--------|-------|
-| **Via HACS (Recommended)** | 1. Open **HACS** in Home Assistant<br>2. Click on **Integrations**<br>3. Click the **⋮** menu (top right) → **Custom repositories**<br>4. Add repository:<br>&nbsp;&nbsp;&nbsp;• **URL**: `https://github.com/GhostTypes/ff-5mp-hass`<br>&nbsp;&nbsp;&nbsp;• **Category**: `Integration`<br>5. Click **Add**<br>6. Search for "FlashForge" in HACS<br>7. Click **Download**<br>8. **Restart Home Assistant** |
-| **Manual Installation** | 1. Download the [latest release](https://github.com/GhostTypes/ff-5mp-hass/releases)<br>2. Extract the `custom_components/flashforge` folder<br>3. Copy to your Home Assistant `config/custom_components/` directory<br>4. Restart Home Assistant |
+| **Via HACS (Recommended)** | 1. Open **HACS** in Home Assistant<br>2. Click on **Integrations**<br>3. Click the **⋮** menu (top right) → **Custom repositories**<br>4. Add repository:<br>&nbsp;&nbsp;&nbsp;• **URL**: `https://github.com/Parallel-7/ff-5mp-hass`<br>&nbsp;&nbsp;&nbsp;• **Category**: `Integration`<br>5. Click **Add**<br>6. Search for "FlashForge" in HACS<br>7. Click **Download**<br>8. **Restart Home Assistant** |
+| **Manual Installation** | 1. Download the [latest release](https://gitlab.com/GhostTypes/ff-5mp-hass/-/releases) (`ff-5mp-hass-X.Y.Z.zip`)<br>2. Extract the `custom_components/flashforge` folder<br>3. Copy to your Home Assistant `config/custom_components/` directory<br>4. Restart Home Assistant |
 
 </div>
+
+
+<a id="moving-from-the-old-repository"></a>
+### Moving from the old repository
+
+If you installed this integration through HACS before November 2026, HACS still points at `GhostTypes/ff-5mp-hass`, which no longer exists. Your current version keeps working, but it never gets another update. Do this once:
+
+1. In **HACS**, click the **⋮** menu (top right) → **Custom repositories**.
+2. Add `https://github.com/Parallel-7/ff-5mp-hass` with the category **Integration**, and click **Add**.
+3. Search for **FlashForge** in HACS, open **FlashForge 3D Printer** (Parallel-7), and click **Download**.
+4. **Restart Home Assistant.**
+5. Back in **⋮ → Custom repositories**, delete the old `GhostTypes/ff-5mp-hass` entry.
+
+Your printers, entities, dashboards, the job card and your automations stay as they are: the integration is the same, only the place HACS downloads it from changes. From now on, HACS shows updates from the new repository.
 
 
 <div align="center">
@@ -347,7 +367,7 @@ The integration ships a dashboard card that starts prints. You can start a file 
 On the Creator 5 series the card shows no file list, so the upload is the only way to print from the card. The card says so: *"This printer can only print files you upload."* On the other models, the uploaded file also appears at the top of the printer's file list after the print starts.
 
 > [!WARNING]
-> **The upload is new in 1.6.0 and not yet tested on real hardware.** Watch the first print you start this way, and [open an issue](https://github.com/GhostTypes/ff-5mp-hass/issues) if something goes wrong.
+> **The upload is new in 1.6.0 and not yet tested on real hardware.** Watch the first print you start this way, and [open an issue](https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues) if something goes wrong.
 
 **Files the upload refuses** — the card shows a message that says why:
 
@@ -537,7 +557,7 @@ entities:
 | **Connection Failed During Setup** | Setup fails with connection error | • Verify printer has LAN mode enabled<br>• Check the check code is correct (codes can expire)<br>• Ensure printer is powered on and connected to network<br>• Test API access manually: `http://<PRINTER_IP>:8898/info`<br>• Verify the serial number includes the `SN` prefix and matches the value shown on the printer settings screen |
 | **Entities Show "Unavailable"** | Integration installed but entities are unavailable | • Check printer is online and reachable<br>• Verify credentials are still valid<br>• Reload the integration: Settings → Integrations → FlashForge → ⋮ → Reload<br>• Check Home Assistant logs for connection errors |
 | **Camera Entity Unavailable** | The camera entity shows unavailable | • The camera entity is always created, but it only becomes available when the printer reports an active OEM camera stream URL or the standard OEM fallback stream endpoint responds<br>• Verify the OEM camera is installed and enabled on the printer<br>• The `switch.flashforge_camera` power control remains Pro-only |
-| **Remaining / Completion Time Missing or Wrong** | `sensor.flashforge_remaining_time` stays at `0` and `sensor.flashforge_print_completion_time` stays `unknown` during an active print | • FlashForge firmware only calculates an ETA when the sliced file carries its own print-time metadata, which is written by FlashForge's OrcaSlicer fork and FlashPrint but **not** by regular OrcaSlicer or similar slicers<br>• Without it the printer reports `estimatedTime: 0` over the API, so there is no accurate value for the integration to display<br>• The printer's own screen still shows a time because it reads the file directly — that isn't exposed over the HTTP API<br>• Fix: run [orca2flashforge](https://github.com/GhostTypes/orca2flashforge) as a post-processing script in your slicer to add the metadata FlashForge firmware expects |
+| **Remaining / Completion Time Missing or Wrong** | `sensor.flashforge_remaining_time` stays at `0` and `sensor.flashforge_print_completion_time` stays `unknown` during an active print | • FlashForge firmware only calculates an ETA when the sliced file carries its own print-time metadata, which is written by FlashForge's OrcaSlicer fork and FlashPrint but **not** by regular OrcaSlicer or similar slicers<br>• Without it the printer reports `estimatedTime: 0` over the API, so there is no accurate value for the integration to display<br>• The printer's own screen still shows a time because it reads the file directly — that isn't exposed over the HTTP API<br>• Fix: run [orca2flashforge](https://gitlab.com/GhostTypes/orca2flashforge) as a post-processing script in your slicer to add the metadata FlashForge firmware expects |
 | **3MF Upload Refused** | The job card shows an error after you choose a file | • Read the message: it names the problem<br>• Export the **sliced plate**, not the project file — a project 3MF has no G-code<br>• Export one plate per file<br>• On a Material Station printer, re-slice with filaments 1 to 4<br>• Files larger than 500 MB are refused |
 | **Python API Not Installing** | Integration fails due to missing flashforge-python-api | • Verify Home Assistant has internet access<br>• Check PyPI is reachable: https://pypi.org/project/flashforge-python-api/<br>• Try manual install: `pip install flashforge-python-api` in HA environment<br>• Restart Home Assistant after installation |
 | **Static IP Recommended** | - | For best reliability, assign a static IP address to your printer in your router's DHCP settings. This prevents connection issues if the printer's IP changes. |
@@ -560,17 +580,17 @@ entities:
   <tr>
     <td>Python API Library</td>
     <td>Core HTTP API client for FlashForge printers</td>
-    <td><a href="https://github.com/GhostTypes/ff-5mp-api-py">ff-5mp-api-py</a></td>
+    <td><a href="https://gitlab.com/GhostTypes/ff-5mp-api-py">ff-5mp-api-py</a></td>
   </tr>
   <tr>
     <td>TypeScript API Library</td>
     <td>TypeScript/JavaScript API client</td>
-    <td><a href="https://github.com/GhostTypes/ff-5mp-api-ts">ff-5mp-api-ts</a></td>
+    <td><a href="https://gitlab.com/GhostTypes/ff-5mp-api-ts">ff-5mp-api-ts</a></td>
   </tr>
   <tr>
     <td>FlashForgeUI</td>
     <td>Cross-platform monitoring & control application</td>
-    <td><a href="https://github.com/Parallel-7/FlashForgeUI-Electron">FlashForgeUI-Electron</a></td>
+    <td><a href="https://gitlab.com/parallel-7/FlashForgeUI-Electron">FlashForgeUI-Electron</a></td>
   </tr>
 </table>
 </div>

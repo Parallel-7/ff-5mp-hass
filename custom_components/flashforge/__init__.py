@@ -92,7 +92,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.error(
             "The printer answered, but its response could not be read. This is an "
             "integration bug, not a connection problem - please report it at "
-            "https://github.com/GhostTypes/ff-5mp-hass/issues with debug logs enabled. %s",
+            "https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues with debug logs enabled. %s",
             err,
         )
         await async_close_flashforge_client(client)

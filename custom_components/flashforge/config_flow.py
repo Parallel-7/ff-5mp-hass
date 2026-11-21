@@ -343,7 +343,7 @@ class FlashForgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.error(
                     "The printer answered, but its response could not be read. This is a "
                     "bug in the integration, not a connection problem - please report it "
-                    "at https://github.com/GhostTypes/ff-5mp-hass/issues with debug logs "
+                    "at https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues with debug logs "
                     "enabled. %s",
                     err,
                 )
@@ -410,7 +410,7 @@ class FlashForgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.error(
                     "The printer answered, but its response could not be read. This is a "
                     "bug in the integration, not a connection problem - please report it "
-                    "at https://github.com/GhostTypes/ff-5mp-hass/issues with debug logs "
+                    "at https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues with debug logs "
                     "enabled. %s",
                     err,
                 )
@@ -462,7 +462,7 @@ class FlashForgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.error(
                     "The printer answered, but its response could not be read. This is a "
                     "bug in the integration, not a connection problem - please report it "
-                    "at https://github.com/GhostTypes/ff-5mp-hass/issues with debug logs "
+                    "at https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues with debug logs "
                     "enabled. %s",
                     err,
                 )
@@ -519,7 +519,7 @@ class FlashForgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.error(
                     "The printer answered, but its response could not be read. This is a "
                     "bug in the integration, not a connection problem - please report it "
-                    "at https://github.com/GhostTypes/ff-5mp-hass/issues with debug logs "
+                    "at https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues with debug logs "
                     "enabled. %s",
                     err,
                 )

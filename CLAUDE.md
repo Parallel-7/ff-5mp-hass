@@ -2,8 +2,10 @@
 
 Guidance for AI coding assistants working in this repository.
 
-## Current State (September 2026)
-- Integration **version 1.6.1** (CHANGELOG dated 2026-09-27). Previous published release: 1.6.0 (2026-09-27). Releases fire on a `v*` tag push — `.github/workflows/release.yml` extracts the matching `## [X.Y.Z]` CHANGELOG section for the notes, so the section must exist before the tag is pushed.
+## Current State (November 2026)
+- Integration **version 1.6.2** (2026-11-21, the "new home" release). Previous: 1.6.1 (2026-09-27). Releases are made by hand: tag `vX.Y.Z` on GitLab, create the GitLab release (notes = the matching `## [X.Y.Z]` CHANGELOG section, plus an `ff-5mp-hass-X.Y.Z.zip` of `custom_components/flashforge`), then push `main` and the tag to GitHub `Parallel-7/ff-5mp-hass` and create the same GitHub release there for HACS.
+- **Where things live (since 2026-11):** the GitHub account behind `GhostTypes/ff-5mp-hass` was restricted and that repo is gone. **Source, issues and releases: GitLab `GhostTypes/ff-5mp-hass`** (canonical). **HACS distribution: GitHub `Parallel-7/ff-5mp-hass`** — HACS only supports GitHub, so each release is also pushed there with a GitHub release. Its Actions are disabled; `.github/workflows/` does not run anywhere. Users on the old repo cannot be migrated automatically (README → "Moving from the old repository").
+- **`flashforge-python-api` is capped `<2.0` since 1.6.2.** Users stranded on the old repo keep an uncapped `>=1.6.0` forever, so a breaking library 2.0 on PyPI would break them on their next requirements reinstall. Publish a breaking library major under a new PyPI name, or keep 1.x compatible.
 - **1.6.0 adds the 3MF upload (`upload.py`), and it is NOT yet tested on real hardware.** A Creator 5 owner will test it. Treat the per-model upload dispatch as unconfirmed until that report arrives.
 - Ships a **Lovelace card** (`frontend/ff-job-card.js`) for starting prints with material matching — from the printer's recent-file list, or from a sliced 3MF the user uploads. Served and registered by the integration itself — no separate HACS entry, no Lovelace resource step.
 - **Languages: English + German**, for the integration (`translations/`) and independently for the card (`frontend/translations/`). Both follow the user's HA profile language. German contributed by @RedAces in PR #19.
@@ -416,7 +418,7 @@ pytest tests/unit/test_sensor_value_functions.py -v
 1. Implement and document changes.
 2. Bump `manifest.json` `version` and update `CHANGELOG.md`.
 3. Validate in the local HA sandbox and, if possible, on real hardware.
-4. Tag and publish a GitHub release (`vX.Y.Z`) for HACS distribution.
+4. Tag `vX.Y.Z` and publish the GitLab release, then push `main` + the tag to GitHub `Parallel-7/ff-5mp-hass` and publish the GitHub release there (HACS reads GitHub releases).
 5. Ensure README badges (release, HACS status, minimum HA version) stay accurate.
 
 ## HACS Installation (for Testing)
@@ -428,7 +430,7 @@ To test the integration as users will experience it:
    wget -O - https://get.hacs.xyz | bash -
    ```
 2. **Restart Home Assistant** and complete HACS setup via UI (Settings → Devices & Services → Add Integration → HACS)
-3. **Add custom repository**: In HACS, add `https://github.com/GhostTypes/ff-5mp-hass` as Integration
+3. **Add custom repository**: In HACS, add `https://github.com/Parallel-7/ff-5mp-hass` as Integration
 4. **Install integration** through HACS UI and test
 
 ## Critical Lessons Learned
@@ -442,6 +444,6 @@ To test the integration as users will experience it:
 
 ## References
 - **Home Assistant Development**: Use the `home-assistant-dev` skill for all HA integration work
-- **Companion API**: https://github.com/GhostTypes/ff-5mp-api-py
+- **Companion API**: https://gitlab.com/GhostTypes/ff-5mp-api-py (PyPI: `flashforge-python-api`)
 
 Keep this document in sync with reality so every coding agent starts with the same, accurate context.

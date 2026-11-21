@@ -74,7 +74,7 @@ class FlashForgeDataUpdateCoordinator(DataUpdateCoordinator[FFMachineInfo]):
             _LOGGER.error(
                 "Printer %s answered, but its response could not be read. This is an "
                 "integration bug, not a connection problem - please report it at "
-                "https://github.com/GhostTypes/ff-5mp-hass/issues with debug logs "
+                "https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues with debug logs "
                 "enabled. %s",
                 self.printer_name,
                 err,

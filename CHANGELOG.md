@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.6.1] - 2026-09-27
+## [1.6.2] - 2026-11-21
+
+### 📦 New home
+
+The old GitHub repository `GhostTypes/ff-5mp-hass` is gone, so HACS cannot update installs that point at it.
+
+- **HACS installs now come from [`Parallel-7/ff-5mp-hass`](https://github.com/Parallel-7/ff-5mp-hass).** If you installed through HACS before this release, follow [Moving from the old repository](https://gitlab.com/GhostTypes/ff-5mp-hass#moving-from-the-old-repository) in the README once. Your printers, entities, dashboards and automations stay as they are.
+- **Source code, issues and releases are on [GitLab](https://gitlab.com/GhostTypes/ff-5mp-hass).** The integration's documentation link, its issue link, and the "please report this" messages now point there.
+
+### Changed
+
+- **The `flashforge-python-api` requirement is capped below 2.0** (`>=1.6.0,<2.0`). The next major version of the library changes its API. With the cap, Home Assistant keeps installing a compatible 1.x version, also after a fresh install or a backup restore.
 
 ### Fixed
 
@@ -349,24 +360,27 @@ This release lets you upload a sliced 3MF from the job card and print it. On the
 - FlashForge Adventurer 5M Series
 - FlashForge Adventurer 4
 
-[Unreleased]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.5.0...HEAD
-[1.5.0]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.3.4...v1.4.0
-[1.3.4]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.3.3...v1.3.4
-[1.3.3]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.3.2...v1.3.3
-[1.3.2]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.3.1...v1.3.2
-[1.3.1]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.9...v1.2.0
-[1.1.9]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.8...v1.1.9
-[1.1.8]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.7...v1.1.8
-[1.1.7]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.6...v1.1.7
-[1.1.6]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.5...v1.1.6
-[1.1.5]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.4...v1.1.5
-[1.1.4]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.3...v1.1.4
-[1.1.3]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.2...v1.1.3
-[1.1.2]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.0.1...v1.1.0
-[1.0.1]: https://github.com/GhostTypes/ff-5mp-hass/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/GhostTypes/ff-5mp-hass/releases/tag/v1.0.0
+[Unreleased]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.6.2...HEAD
+[1.6.2]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.6.1...v1.6.2
+[1.6.1]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.6.0...v1.6.1
+[1.6.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.5.0...v1.6.0
+[1.5.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.4.0...v1.5.0
+[1.4.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.3.4...v1.4.0
+[1.3.4]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.3.3...v1.3.4
+[1.3.3]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.3.2...v1.3.3
+[1.3.2]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.3.1...v1.3.2
+[1.3.1]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.3.0...v1.3.1
+[1.3.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.2.0...v1.3.0
+[1.2.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.9...v1.2.0
+[1.1.9]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.8...v1.1.9
+[1.1.8]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.7...v1.1.8
+[1.1.7]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.6...v1.1.7
+[1.1.6]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.5...v1.1.6
+[1.1.5]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.4...v1.1.5
+[1.1.4]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.3...v1.1.4
+[1.1.3]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.2...v1.1.3
+[1.1.2]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.1...v1.1.2
+[1.1.1]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.1.0...v1.1.1
+[1.1.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.0.1...v1.1.0
+[1.0.1]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/compare/v1.0.0...v1.0.1
+[1.0.0]: https://gitlab.com/GhostTypes/ff-5mp-hass/-/releases/v1.0.0
