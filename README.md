@@ -67,8 +67,8 @@
     <td>Filtration mode control (Off/Internal/External)</td>
   </tr>
   <tr>
-    <td>4 Buttons</td>
-    <td>Pause, resume, cancel print jobs, and clear printer status directly from Home Assistant</td>
+    <td>8 Buttons</td>
+    <td>Pause, resume, cancel, and clear status on every printer. On the Creator 5 series, four more buttons each release one tool's spool</td>
   </tr>
   <tr>
     <td>Print Job Card</td>
@@ -306,8 +306,16 @@ Your printers, entities, dashboards, the job card and your automations stay as t
 | `button.flashforge_resume_print` | Resume paused print job |
 | `button.flashforge_cancel_print` | Cancel and abort print job |
 | `button.flashforge_clear_status` | Clear printer status/errors |
+| `button.flashforge_release_tool_1` | Creator 5 series only. Release the spool on screen tool 1 |
+| `button.flashforge_release_tool_2` | Creator 5 series only. Release the spool on screen tool 2 |
+| `button.flashforge_release_tool_3` | Creator 5 series only. Release the spool on screen tool 3 |
+| `button.flashforge_release_tool_4` | Creator 5 series only. Release the spool on screen tool 4 |
 
 </div>
+
+The four release buttons exist only on the Creator 5 and Creator 5 Pro. Each press starts a short print: that tool heats to 200 °C, the filament retracts 80 mm so the drive gears let go, the nozzle turns off, and the printer selects g-code tool `T0` (screen tool 1). The printer has to be idle. The retract does not pull the filament all the way back to the spool, and this sequence has not been confirmed on a printer yet.
+
+
 
 <div align="center">
 
