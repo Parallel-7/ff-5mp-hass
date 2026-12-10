@@ -152,7 +152,11 @@
       "pause_print": { "name": "Pause Print" },
       "resume_print": { "name": "Resume Print" },
       "cancel_print": { "name": "Cancel Print" },
-      "clear_status": { "name": "Clear Status" }
+      "clear_status": { "name": "Clear Status" },
+      "release_tool_1": { "name": "Release tool 1" },
+      "release_tool_2": { "name": "Release tool 2" },
+      "release_tool_3": { "name": "Release tool 3" },
+      "release_tool_4": { "name": "Release tool 4" }
     },
     "select": {
       "filtration_mode": {

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Creator 5 series: four buttons that release a tool's spool.** `Release tool 1` through `Release tool 4` appear only on the Creator 5 and Creator 5 Pro. Pressing one starts a short g-code job, because the HTTP API can set a nozzle temperature but cannot select a tool or extrude. The job lifts Z by 10 mm, selects that tool (screen tool 1 is g-code `T0`, tool 4 is `T3`), waits until the nozzle is 200 °C, retracts 80 mm in two 40 mm moves, turns that nozzle off, and selects g-code `T0`. The printer must be idle; a press while it is printing, pausing, paused, heating, calibrating, or busy is refused.
+
+  `T0` is the first tool, so the carriage ends holding screen tool 1. The 80 mm retract is meant to pull the filament back through the hotend and past the drive gears so the spool can turn. It does not empty the tube back to the spool. Starting the job is a real print: the printer may home and move. This has not been run on a printer yet.
+
 ## [1.6.2] - 2026-11-21
 
 ### 📦 New home

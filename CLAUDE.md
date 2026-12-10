@@ -10,7 +10,7 @@ Guidance for AI coding assistants working in this repository.
 - Ships a **Lovelace card** (`frontend/ff-job-card.js`) for starting prints with material matching — from the printer's recent-file list, or from a sliced 3MF the user uploads. Served and registered by the integration itself — no separate HACS entry, no Lovelace resource step.
 - **Languages: English + German**, for the integration (`translations/`) and independently for the card (`frontend/translations/`). Both follow the user's HA profile language. German contributed by @RedAces in PR #19.
 - Provides a complete Home Assistant experience for FlashForge printers using the **HTTP API only**.
-- Entities shipped: **56 total** (38 sensors, 5 binary sensors, 2 switches, 4 buttons, 1 select, 1 MJPEG camera, 5 images — the g-code thumbnail plus 4 Material Station slot color swatches).
+- Entities shipped: **60 total** (38 sensors, 5 binary sensors, 2 switches, 8 buttons, 1 select, 1 MJPEG camera, 5 images — the g-code thumbnail plus 4 Material Station slot color swatches). Four of the buttons (`release_tool_1`–`release_tool_4`) are created only on the Creator 5 series.
 - Diagnostics download supported (`diagnostics.py`), with credentials and identifiers redacted.
 - Reauthentication and reconfigure flows supported in addition to the original setup paths.
 - UI config flow supports automatic discovery, manual entry, credential validation, and an adjustable polling interval (5–300 s, default 10 s).
@@ -64,7 +64,7 @@ Treat this file as the living source of truth for workflows and expectations—u
 - **Control**
   - LED switch with capability detection (graceful "unavailable" for unsupported models, with an option to override the check).
   - Filtration as a `select` entity with Off / Internal / External states (Adventurer 5M Pro / Creator 5 Pro only — gated on `is_pro OR is_creator5_pro`).
-  - Pause / resume / cancel / clear-status buttons with post-action refresh.
+  - Pause / resume / cancel / clear-status buttons with post-action refresh. On the Creator 5 series, four more buttons (`release_tool_1`–`release_tool_4`) start a short g-code job: select the screen tool (g-code `T0`–`T3`), wait for 200 °C, retract 80 mm, heater off, then select g-code `T0` (screen tool 1). Refused while the machine is busy. Not yet run on a printer.
   - MJPEG camera entity targeting `http://<ip>:8080/?action=stream`.
   - **Starting local prints** from the job card: the printer's ten most recent files (5M / 5M Pro / AD5X), with per-file metadata and per-tool material data where the model reports it (**AD5X only**), plus the tool-to-slot material matching dialog that model needs. The Creator 5 series gets **no file list**: the firmware can start a stored file, but it does not report which tools that file uses, so no third-party client can build correct material mappings for it. Starting it without mappings prints each tool from the slot with the slicer's filament number, whatever is loaded there. The server-side dispatch (`job.py` → `start_creator5_job`) is unchanged and still works if a client calls it directly — the card just does not offer it. Ported from FlashForgeUI-Electron's job picker + material-matching dialog.
   - **Uploading a sliced 3MF** from the job card (all models, since 1.6.0). The card's **Upload 3MF** button POSTs the file to `/api/flashforge/upload` (XHR for upload progress, bearer token, multipart `entry_id` first, then `file`). `upload.py` streams it to a scratch dir (`<system temp>/flashforge-hass-uploads/<upload_id>/<name>`), caps it at 500 MB, and parses it with `flashforge.threemf.parse_3mf`. The response has the `job/prepare` shape, so the card reuses the same matching / confirmation dialog, pre-filled by `auto_match`. Per-model dispatch mirrors FlashForgeUI / FlashForgeWebUI:
@@ -95,7 +95,7 @@ Treat this file as the living source of truth for workflows and expectations—u
 - `binary_sensor.py` – 5 machine-state binary sensors (printing, online, error, paused, door-open). `door_open` is availability-gated on `has_door_sensor` (Creator 5 Pro only).
 - `switch.py` – LED switch with client capability check (capability check can be overridden via options) and the camera switch. Descriptions carry both an `availability_fn` (greys the entity out; use when the printer may report the feature later) and a `supported_fn` (skips creating it entirely; use when the model's API cannot perform the action at all — the Creator 5 camera switch is inert, so it is never created there).
 - `select.py` – Filtration mode select (Off / Internal / External; availability gated on `is_pro OR is_creator5_pro`, i.e. Adventurer 5M Pro / Creator 5 Pro).
-- `button.py` – Pause / resume / cancel / clear-status commands; request a refresh after each action.
+- `button.py` – Pause / resume / cancel / clear-status commands; request a refresh after each action. Creator 5 series also gets `release_tool_1`–`release_tool_4`, omitted everywhere else via `supported_fn` (`is_creator5` or `is_creator5_pro`). Each press uploads `ha-release-tool-N.gcode` with `upload_file_creator5` (`start_print` true, leveling off, no material mappings) and refuses when `machine_state` is in `upload.BUSY_STATES`.
 - `camera.py` – MJPEG camera entity using the printer-reported URL. Live viewers
   and snapshots share `camera_stream.py`'s on-demand reader; it retains only the
   latest frame and releases the upstream on last unsubscribe, source changes,
@@ -307,7 +307,7 @@ pytest tests/unit/ --cov=custom_components.flashforge --cov-report=term-missing
 pytest tests/unit/test_sensor_value_functions.py -v
 ```
 
-**Current coverage (282 tests total):**
+**Current coverage (297 tests total):**
 - `tests/unit/test_upload.py` – the 3MF upload path (67 tests): file-name checks, staging and the 500 MB cap, refusals, per-model upload plans and dispatch, the busy-state and mapping re-validation in `upload/start`, discard, the TTL, and the 8-upload cap. Uses the `HomeAssistantView` stub in `tests/ha_mocks.py`.
 - `tests/unit/test_translations.py` – every translation file against English: key sets, `{placeholder}` sets, plural pairs, and that no card string is orphaned
 - `tests/unit/test_job.py` – material matching rules, auto-match suggestions, per-model print-start dispatch
@@ -323,6 +323,7 @@ pytest tests/unit/test_sensor_value_functions.py -v
 - `tests/unit/test_platform_registration.py` – platform list sanity
 - `tests/unit/test_select_availability.py` – filtration select availability
 - `tests/unit/test_switch_availability.py` – LED switch availability with override
+- `tests/unit/test_release_tool_buttons.py` – Creator 5 spool-release g-code, which printers get the buttons, and the idle/busy press checks
 
 **Test dependencies** (`requirements-test.txt`):
 - Core: `pytest`, `pytest-asyncio`, `pytest-cov`
@@ -370,7 +371,7 @@ pytest tests/unit/test_sensor_value_functions.py -v
    - Binary sensors: printing, online, error, paused, door-open (Creator 5 Pro only).
    - Switch: LED (may show unavailable on unsupported models unless override is enabled).
    - Select: filtration mode — Off / Internal / External (Adventurer 5M Pro / Creator 5 Pro only).
-   - Buttons: pause, resume, cancel, clear status.
+   - Buttons: pause, resume, cancel, clear status. On the Creator 5 series also release tool 1–4 (each starts a short print; not yet confirmed on hardware).
    - Camera: MJPEG feed reachable.
    - Image: g-code thumbnail of the active print.
    - Image (AD5X / Creator 5 series): four Material Station slot swatches (`image.*_ifs_slot_1..4`) showing material color + label, "EMPTY" tile for unloaded slots.

@@ -1,24 +1,72 @@
 """Button platform for FlashForge integration."""
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
+from pathlib import Path
+import tempfile
 from typing import Any
 
 from flashforge import FlashForgeClient
+from flashforge.models.responses import Creator5UploadParams
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import FlashForgeDataUpdateCoordinator
+from .upload import BUSY_STATES
 from .util import build_device_info
 
 _LOGGER = logging.getLogger(__name__)
+
+# Screen tools are 1-4. The firmware's gcode tools are T0-T3, so screen tool 1
+# is T0. "Back to 0" is that gcode tool: the job selects it after the retract.
+TOOL_COUNT = 4
+RELEASE_TEMP_C = 200
+# Two short moves stay under Klipper's usual single-extrude limit. 80 mm pulls
+# the tip back through a direct-drive hotend and past the drive gears, which
+# is what lets the spool turn freely. It does not empty the tube to the spool.
+RETRACT_SEGMENT_MM = 40
+RETRACT_SEGMENTS = 2
+RETRACT_FEED_MM_MIN = 300
+
+
+def release_tool_gcode(tool_number: int) -> str:
+    """G-code that unloads one Creator 5 tool and leaves T0 selected.
+
+    ``tool_number`` is the screen number, 1-4. The Creator 5 HTTP API can set a
+    nozzle temperature, but it has no tool-select and no extrude command, so
+    the move has to be a short job.
+    """
+    if tool_number < 1 or tool_number > TOOL_COUNT:
+        raise ValueError(f"tool_number must be 1-{TOOL_COUNT}")
+    index = tool_number - 1
+    retracts = "\n".join(
+        f"G1 E-{RETRACT_SEGMENT_MM} F{RETRACT_FEED_MM_MIN}" for _ in range(RETRACT_SEGMENTS)
+    )
+    return (
+        f"; Release the spool on screen tool {tool_number} (gcode T{index}).\n"
+        "G91\n"
+        "G1 Z10 F600\n"
+        "G90\n"
+        "M83\n"
+        f"T{index}\n"
+        f"M109 S{RELEASE_TEMP_C} T{index}\n"
+        f"{retracts}\n"
+        f"M104 S0 T{index}\n"
+        "T0\n"
+    )
+
+
+def _is_creator5(client: FlashForgeClient) -> bool:
+    return bool(getattr(client, "is_creator5", False) or getattr(client, "is_creator5_pro", False))
 
 
 @dataclass
@@ -26,6 +74,9 @@ class FlashForgeButtonEntityDescription(ButtonEntityDescription):
     """Describes FlashForge button entity."""
 
     press_fn: Callable[[FlashForgeClient], Any] | None = None
+    # Screen tool number (1-4) for a Creator 5 spool-release button.
+    tool_number: int | None = None
+    supported_fn: Callable[[FlashForgeClient], bool] | None = None
 
 
 BUTTONS: tuple[FlashForgeButtonEntityDescription, ...] = (
@@ -53,6 +104,18 @@ BUTTONS: tuple[FlashForgeButtonEntityDescription, ...] = (
         icon="mdi:notification-clear-all",
         press_fn=lambda client: client.job_control.clear_platform(),
     ),
+    *(
+        FlashForgeButtonEntityDescription(
+            key=f"release_tool_{tool}",
+            translation_key=f"release_tool_{tool}",
+            icon="mdi:eject",
+            tool_number=tool,
+            # The move is a gcode job. The 5M and AD5X have one extruder, and
+            # their firmware does not run this tool-changer sequence.
+            supported_fn=_is_creator5,
+        )
+        for tool in range(1, TOOL_COUNT + 1)
+    ),
 )
 
 
@@ -71,6 +134,7 @@ async def async_setup_entry(
     entities = [
         FlashForgeButton(coordinator, client, description, printer_name, entry.entry_id)
         for description in BUTTONS
+        if description.supported_fn is None or description.supported_fn(client)
     ]
 
     async_add_entities(entities)
@@ -104,12 +168,48 @@ class FlashForgeButton(CoordinatorEntity[FlashForgeDataUpdateCoordinator], Butto
 
     async def async_press(self) -> None:
         """Handle the button press."""
-        if self.entity_description.press_fn:
-            try:
+        try:
+            if self.entity_description.tool_number is not None:
+                await self._release_tool(self.entity_description.tool_number)
+            elif self.entity_description.press_fn:
                 await self.entity_description.press_fn(self._client)
-                # Request a refresh after the action
-                await self.coordinator.async_request_refresh()
-            except Exception as err:
-                _LOGGER.error(
-                    "Error pressing button %s: %s", self.entity_description.name, err
+            await self.coordinator.async_request_refresh()
+        except HomeAssistantError:
+            raise
+        except Exception as err:
+            _LOGGER.error("Error pressing button %s: %s", self.entity_description.key, err)
+            raise HomeAssistantError(
+                f"Could not run {self.entity_description.key.replace('_', ' ')}."
+            ) from err
+
+    def _require_idle(self) -> None:
+        """Refuse while a job is already using the machine."""
+        data = self.coordinator.data
+        state = getattr(getattr(data, "machine_state", None), "value", None)
+        if state in BUSY_STATES:
+            raise ServiceValidationError(f"The printer is {state}. Wait until it is idle.")
+
+    async def _release_tool(self, tool_number: int) -> None:
+        """Pick up one tool, heat it, back the filament out, then select T0."""
+        self._require_idle()
+        gcode = release_tool_gcode(tool_number)
+        directory = Path(await asyncio.to_thread(tempfile.mkdtemp, prefix="ff-release-"))
+        path = directory / f"ha-release-tool-{tool_number}.gcode"
+        try:
+            await asyncio.to_thread(path.write_text, gcode, "utf-8")
+            started = await self._client.job_control.upload_file_creator5(
+                Creator5UploadParams(
+                    file_path=str(path),
+                    start_print=True,
+                    leveling_before_print=False,
+                    use_matl_station=False,
+                    gcode_tool_cnt=1,
                 )
+            )
+        finally:
+            await asyncio.to_thread(path.unlink, missing_ok=True)
+            await asyncio.to_thread(directory.rmdir)
+        if not started:
+            raise HomeAssistantError(
+                f"The printer did not start the tool {tool_number} release."
+            )
