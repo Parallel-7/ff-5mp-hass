@@ -16,6 +16,7 @@ mock_homeassistant()
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.flashforge.button import (
+    AFTER_EXTRACT_S,
     RELEASE_TEMP_C,
     RETRACT_FEED_MM_MIN,
     RETRACT_SEGMENT_MM,
@@ -28,12 +29,26 @@ from custom_components.flashforge.const import DOMAIN
 from flashforge.models.responses import Creator5UploadParams
 
 
-def test_release_gcode_heats_retracts_and_returns_to_t0():
-    """Tool 2 on the screen is gcode T1, then the job selects T0."""
+def test_release_gcode_matches_a_sliced_single_filament_file():
+    """Tool 2 is gcode T1 and Orca filament 2, and the file ends like a slice."""
     gcode = release_tool_gcode(2)
+    assert "; filament: 2\n" in gcode
     assert f"T1\nM109 S{RELEASE_TEMP_C} T1\n" in gcode
     assert gcode.count(f"G1 E-{RETRACT_SEGMENT_MM} F{RETRACT_FEED_MM_MIN}") == RETRACT_SEGMENTS
-    assert gcode.endswith("M104 S0 T1\nT0\n")
+    assert gcode.endswith(";end_gcode\n; EXECUTABLE_BLOCK_END\n")
+    assert "X150 Y150" not in gcode
+    assert "\nT0\n" not in gcode
+    assert "TEMPERATURE_WAIT" not in gcode
+    assert "M104 S0" not in gcode
+    # 80 mm at 300 mm/min is 16 s. Keep at least 5 s after that before cancelling.
+    assert AFTER_EXTRACT_S >= (RETRACT_SEGMENT_MM * RETRACT_SEGMENTS) / (RETRACT_FEED_MM_MIN / 60) + 5
+
+
+def test_release_gcode_tool_1_names_filament_1():
+    """Screen tool 1 is the same filament a one-tool Orca file calls filament 1."""
+    gcode = release_tool_gcode(1)
+    assert "; filament: 1\n" in gcode
+    assert "\nT0\n" in gcode
 
 
 def test_release_gcode_rejects_a_tool_outside_1_to_4():
@@ -108,8 +123,12 @@ async def test_release_press_uploads_the_job_when_idle(tmp_path, monkeypatch):
     )
     await button_setup(hass, entry, added.extend)
     button = next(entity for entity in added if entity.entity_description.key == "release_tool_3")
+    button.hass = hass
 
     await button.async_press()
+
+    hass.async_create_task.assert_called_once()
+    hass.async_create_task.call_args.args[0].close()
 
     client.job_control.upload_file_creator5.assert_awaited_once()
     params = client.job_control.upload_file_creator5.await_args.args[0]
@@ -138,3 +157,43 @@ async def test_release_press_refuses_while_printing():
         await button.async_press()
 
     client.job_control.upload_file_creator5.assert_not_awaited()
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_release_cancels_after_sitting_hot_and_clears_the_screen(monkeypatch):
+    """The extract is done and the nozzle is still hot. Cancel, then clear."""
+    client = Mock()
+    clock = {"t": 0.0}
+    calls = {"n": 0}
+
+    async def _get():
+        calls["n"] += 1
+        if client.job_control.cancel_print_job.await_count:
+            state, current = "completed", 200.0
+        elif calls["n"] == 1:
+            state, current = "printing", 40.0
+        else:
+            state, current = "printing", 200.0
+        info = Mock()
+        info.machine_state = Mock(value=state)
+        info.tool_temps = [Mock(current=25.0), Mock(current=25.0), Mock(current=current)]
+        return info
+
+    client.info.get = _get
+    client.job_control.cancel_print_job = AsyncMock(return_value=True)
+    client.job_control.clear_platform = AsyncMock(return_value=True)
+    hass, entry, _coordinator, added = _setup(client)
+    await button_setup(hass, entry, added.extend)
+    button = next(entity for entity in added if entity.entity_description.tool_number == 3)
+
+    async def _sleep(seconds):
+        clock["t"] += seconds
+
+    monkeypatch.setattr("custom_components.flashforge.button.asyncio.sleep", _sleep)
+    monkeypatch.setattr("custom_components.flashforge.button.time.monotonic", lambda: clock["t"])
+
+    await button._finish_release(3)
+
+    client.job_control.cancel_print_job.assert_awaited_once()
+    client.job_control.clear_platform.assert_awaited_once()
