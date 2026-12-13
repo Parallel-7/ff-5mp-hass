@@ -4,8 +4,8 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration">
-    <img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge">
+  <a href="https://github.com/Parallel-7/ff-5mp-hass">
+    <img src="https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg?style=for-the-badge">
   </a>
   <a href="https://github.com/Parallel-7/ff-5mp-hass/releases">
     <img src="https://img.shields.io/github/release/Parallel-7/ff-5mp-hass.svg?style=for-the-badge">
@@ -22,9 +22,10 @@
 </p>
 
 > [!IMPORTANT]
-> **📦 This integration has a new home.** The old GitHub repository `GhostTypes/ff-5mp-hass` is gone, so HACS cannot update it any more.
+> **📦 This integration has a new home.** The old GitHub repository `GhostTypes/ff-5mp-hass` is gone, so an install from it gets no more updates.
 >
-> - **HACS installs now come from [`Parallel-7/ff-5mp-hass`](https://github.com/Parallel-7/ff-5mp-hass).** Already installed? Follow [Moving from the old repository](#moving-from-the-old-repository) once — it takes two minutes, and your printers, entities, dashboards and automations stay as they are.
+> - **Installs now come from [`Parallel-7/ff-5mp-hass`](https://github.com/Parallel-7/ff-5mp-hass)**, through the Home Assistant **Marketplace**.
+> - **Installed from the old repository?** Do a one-time reinstall: see [Moving from the old repository](#moving-from-the-old-repository).
 > - **Source code, issues and releases:** [GitLab](https://gitlab.com/GhostTypes/ff-5mp-hass) · [Report an issue](https://gitlab.com/GhostTypes/ff-5mp-hass/-/issues)
 
 
@@ -164,27 +165,52 @@
 
 | Method | Steps |
 |--------|-------|
-| **Via HACS (Recommended)** | 1. Open **HACS** in Home Assistant<br>2. Click on **Integrations**<br>3. Click the **⋮** menu (top right) → **Custom repositories**<br>4. Add repository:<br>&nbsp;&nbsp;&nbsp;• **URL**: `https://github.com/Parallel-7/ff-5mp-hass`<br>&nbsp;&nbsp;&nbsp;• **Category**: `Integration`<br>5. Click **Add**<br>6. Search for "FlashForge" in HACS<br>7. Click **Download**<br>8. **Restart Home Assistant** |
+| **Via the Marketplace (Recommended)** | 1. Go to **Settings** → **Marketplace**<br>2. Click **Add from link** (upper right)<br>3. Enter `Parallel-7/ff-5mp-hass` (or the full GitHub URL)<br>4. If asked for a type, choose **Integration**<br>5. Click **Add**<br>6. Open **FlashForge 3D Printer**<br>7. Click **Install**<br>8. **Restart Home Assistant**<br><br>**Add from link** needs a GitHub connection. If Home Assistant asks for one, approve the code it shows on GitHub. You do not enter a GitHub password in Home Assistant. |
 | **Manual Installation** | 1. Download the [latest release](https://gitlab.com/GhostTypes/ff-5mp-hass/-/releases) (`ff-5mp-hass-X.Y.Z.zip`)<br>2. Extract the `custom_components/flashforge` folder<br>3. Copy to your Home Assistant `config/custom_components/` directory<br>4. Restart Home Assistant |
 
 </div>
 
 
 <a id="moving-from-the-old-repository"></a>
-### Moving from the old repository
+### Moving from the old repository: a one-time reinstall
 
-If you installed this integration through HACS before November 2026, HACS still points at `GhostTypes/ff-5mp-hass`, which no longer exists. Your current version keeps working, but it never gets another update. Do this once:
+**In short:** if your install came from `GhostTypes/ff-5mp-hass`, uninstall it once, install it again from `Parallel-7/ff-5mp-hass`, and add your printers again. After that, updates come from the new repository.
 
-1. In **HACS**, click the **⋮** menu (top right) → **Custom repositories**.
-2. Add `https://github.com/Parallel-7/ff-5mp-hass` with the category **Integration**, and click **Add**.
-3. Search for **FlashForge** in HACS, open **FlashForge 3D Printer** (Parallel-7), and click **Download**.
-4. **Restart Home Assistant.**
-5. Back in **⋮ → Custom repositories**, delete the old `GhostTypes/ff-5mp-hass` entry if it is still listed. This only removes it from the list; it does not touch any files.
+**Do you need this?** Yes, if one of these is true:
 
-> [!WARNING]
-> **Do not use "Remove" (uninstall) on the old FlashForge entry in HACS.** The old and the new repository install into the same `custom_components/flashforge` folder, so uninstalling the old one deletes the version you just downloaded. If that happens, download **FlashForge 3D Printer** (Parallel-7) again and restart.
+- In the Marketplace, the FlashForge item shows `GhostTypes/ff-5mp-hass`.
+- The Marketplace refuses to install `Parallel-7/ff-5mp-hass` and shows *"The flashforge directory belongs to GhostTypes/ff-5mp-hass"*.
 
-Your printers, entities, dashboards, the job card and your automations stay as they are: the integration is the same, only the place HACS downloads it from changes. From now on, HACS shows updates from the new repository.
+The Marketplace cannot install the same integration from two repositories. It also cannot uninstall an integration that is still set up. So the old install and its setup must go before the new install can go in.
+
+**Before you start:**
+
+- Write down each entity ID that you renamed.
+- Note which automations, scripts and scenes use a **Device** trigger, condition or action for the printer.
+- Have each printer's IP address, serial number and check code ready, in case discovery does not find it.
+- You do not need a copy of the `custom_components/flashforge` folder. It holds only code, not your data: your setup lives in Home Assistant's own storage. Do not copy the old files back over the new install, because that breaks it.
+
+**Steps:**
+
+1. Go to **Settings** → **Marketplace**.
+2. Open the **FlashForge** item from `GhostTypes/ff-5mp-hass`.
+3. Click the **⋮** menu → **Uninstall**. The Marketplace tells you that the integration is still set up.
+4. Click **Delete and uninstall**. This removes the printer setup, its devices and its entities, and then the files.
+5. **Restart Home Assistant.**
+6. Install **FlashForge 3D Printer** from `Parallel-7/ff-5mp-hass`. Follow the Marketplace steps in the Installation table above, including the restart.
+7. Add each printer again: **Settings** → **Devices & services** → **Add integration** → **FlashForge**. Use discovery, or enter the IP address, serial number (with the `SN` prefix) and check code. The Configuration section below has the details.
+
+**After the reinstall:** each printer setup is new, so its device and entities are new too. Redo these items:
+
+- **Options:** if you changed the polling interval or **Always show LED switch**, set them again in **Configure**.
+- **Entity customizations:** renamed entity IDs, names, icons, areas, labels, and hidden or disabled entities. Also the device name and area.
+- **FlashForge Print Job cards:** edit each card and pick the printer again. The card stores the printer setup, and that setup is new.
+- **Device triggers, conditions and actions:** in automations, scripts and scenes, point each one at the new device.
+
+**What stays:**
+
+- Dashboards and automations that use entity IDs keep working, if you never renamed those entity IDs. The new entities get the same default IDs when the printer name is the same. If you renamed an entity ID, rename it again to the same ID.
+- History and long-term statistics continue, because Home Assistant keeps them by entity ID.
 
 
 <div align="center">
@@ -288,7 +314,7 @@ Your printers, entities, dashboards, the job card and your automations stay as t
 
 | Entity | Description | Options | Availability |
 |--------|-------------|---------|--------------|
-| `select.flashforge_filtration_mode` | Control filtration system | Off, Internal, External | 5M Pro / Creator 5 Pro |
+| `select.flashforge_filtration_mode` | Control filtration system | Off, Internal, External | 5M Pro |
 
 </div>
 
@@ -343,7 +369,7 @@ The integration ships a dashboard card that starts prints. You can start a file 
 | **Adventurer 5M / 5M Pro** | ✅ confirmation only | ✅ confirmation only |
 | **Creator 5 / Creator 5 Pro** | — (no file list) | ✅ with matching |
 
-**Adding it:** the card is installed and registered with the integration — there is no separate HACS entry and no Lovelace resource to add. Edit a dashboard → **Add card** → search for **FlashForge Print Job** → pick your printer.
+**Adding it:** the card is installed and registered with the integration — there is no separate Marketplace entry and no Lovelace resource to add. Edit a dashboard → **Add card** → search for **FlashForge Print Job** → pick your printer.
 
 > [!NOTE]
 > **After installing or updating, reload the page once.** A browser tab loads the list of frontend modules when the page opens, so a tab that was already open before the install does not know the card exists yet — the picker will not offer it. The integration tells you when this applies: you will get a **notification in the sidebar** saying the card is ready. Press <kbd>Ctrl</kbd>+<kbd>R</kbd> (<kbd>Cmd</kbd>+<kbd>R</kbd> on a Mac) and it will be there. You will not be asked again until the next update.
