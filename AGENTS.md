@@ -6,7 +6,7 @@ Working agreement for AI assistants contributing to `ff-5mp-hass`.
 - **Integration:** FlashForge printers for Home Assistant (HTTP API only).
 - **Current version:** `1.6.2` (2026-11-21, the "new home" release: HACS now installs from GitHub `Parallel-7/ff-5mp-hass`; source, issues and releases are on GitLab `GhostTypes/ff-5mp-hass`; `flashforge-python-api` capped `<2.0`). Previous: `v1.6.1` (2026-09-27). See `CLAUDE.md` → Current State for the release steps. The 1.6.0 3MF upload is **not yet tested on real hardware**; a Creator 5 owner will test it.
 - **Supported printers:** `AD5X`, `Adventurer 5M`, `Adventurer 5M Pro`, `Creator 5`, and `Creator 5 Pro` only.
-- **Entities shipped:** 56 total (38 sensors, 5 binary sensors, 2 switches (the camera switch is not created on the Creator 5 series), 1 select, 4 buttons, 1 camera, 5 images — the g-code thumbnail plus 4 Material Station slot color swatches).
+- **Entities shipped:** 60 total (38 sensors, 5 binary sensors, 2 switches (the camera switch is not created on the Creator 5 series), 1 select, 8 buttons (the four `release_tool_*` buttons are created only on the Creator 5 series), 1 camera, 5 images — the g-code thumbnail plus 4 Material Station slot color swatches).
 - **Key dependency:** `flashforge-python-api>=1.6.0` (see sibling repo `ff-5mp-api-py`). The 1.6.0 floor is load-bearing: it adds the 3MF reader (`flashforge.threemf.parse_3mf`) the upload uses, and it makes uploads open files off the event loop and stop hitting aiohttp's 5-minute total timeout — see `CLAUDE.md`.
 - **Also shipped:** a Lovelace card (`frontend/ff-job-card.js`) for browsing the printer's files, uploading a sliced 3MF, matching materials, and starting prints, served and registered by the integration itself. It is backed by seven websocket commands (`websocket.py`, `job.py`, `upload.py`: `entries`, `files/list`, `file/thumbnail`, `job/prepare`, `job/start`, `upload/start`, `upload/discard`) and one authenticated HTTP endpoint, `POST /api/flashforge/upload` (`upload.py`).
 - **Languages:** English and German, for both the integration (`translations/`) and the card (`frontend/translations/`). German contributed by @RedAces.
@@ -85,7 +85,7 @@ Working agreement for AI assistants contributing to `ff-5mp-hass`.
    - Binary sensors: printing, online, error, paused.
    - Switches: LED and camera power (may show unavailable if unsupported).
    - Select: filtration mode (may show unavailable if unsupported).
-   - Buttons: pause, resume, cancel, clear status.
+   - Buttons: pause, resume, cancel, clear status. Creator 5 series also: release tool 1–4.
    - Camera: entity exists and becomes available when the printer reports an OEM stream URL.
 4. **Controls** – Exercise switches and buttons; confirm state refreshes and coordinator remains healthy.
 4a. **Job card and 3MF upload** – Follow step 5a of the manual testing checklist in `CLAUDE.md`. In short:
@@ -94,7 +94,7 @@ Working agreement for AI assistants contributing to `ff-5mp-hass`.
    - **5M / 5M Pro:** upload a 3MF; a confirmation dialog opens; the print starts.
    - **Refusals:** a project 3MF and a multi-plate 3MF are both refused with a clear message.
    - **Cancel:** cancel during an upload; the staged file in `<system temp>/flashforge-hass-uploads/` is deleted.
-   - Unit tests: `pytest tests/unit/ -v` (282 tests, 67 of them in `tests/unit/test_upload.py`).
+   - Unit tests: `pytest tests/unit/ -v` (297 tests, 67 of them in `tests/unit/test_upload.py`).
 5. **Resilience** – Temporarily disrupt connectivity (e.g., disable LAN mode) and confirm graceful error handling and recovery in Home Assistant logs.
 6. **Discovery Scripts** – When networking changes, run `scripts/test_discovery.py` or `scripts/discovery_probe.py` to confirm UDP discovery continues to succeed.
 

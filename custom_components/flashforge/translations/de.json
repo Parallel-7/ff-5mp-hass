@@ -248,6 +248,18 @@
       },
       "clear_status": {
         "name": "Status zurücksetzen"
+      },
+      "release_tool_1": {
+        "name": "Werkzeug 1 lösen"
+      },
+      "release_tool_2": {
+        "name": "Werkzeug 2 lösen"
+      },
+      "release_tool_3": {
+        "name": "Werkzeug 3 lösen"
+      },
+      "release_tool_4": {
+        "name": "Werkzeug 4 lösen"
       }
     },
     "select": {
