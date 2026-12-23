@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 📦 New home
 
-The old GitHub repository `GhostTypes/ff-5mp-hass` is gone, so HACS cannot update installs that point at it.
+The old GitHub repository `GhostTypes/ff-5mp-hass` is gone, so an install from it gets no more updates.
 
-- **HACS installs now come from [`Parallel-7/ff-5mp-hass`](https://github.com/Parallel-7/ff-5mp-hass).** If you installed through HACS before this release, follow [Moving from the old repository](https://gitlab.com/GhostTypes/ff-5mp-hass#moving-from-the-old-repository) in the README once. Your printers, entities, dashboards and automations stay as they are.
+- **Installs now come from [`Parallel-7/ff-5mp-hass`](https://github.com/Parallel-7/ff-5mp-hass), through the Home Assistant Marketplace.** If you installed from the old repository, do a one-time reinstall: uninstall the old integration, install the new one, and add your printers again. The steps, and what you must set up again, are in [Moving from the old repository](https://gitlab.com/GhostTypes/ff-5mp-hass#moving-from-the-old-repository) in the README.
 - **Source code, issues and releases are on [GitLab](https://gitlab.com/GhostTypes/ff-5mp-hass).** The integration's documentation link, its issue link, and the "please report this" messages now point there.
 
 ### Changed
